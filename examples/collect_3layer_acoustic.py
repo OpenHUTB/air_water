@@ -112,6 +112,8 @@ SCENARIO = {
 ACOUSTIC_HEADER = [
     "#timestamp [ns]",
     "anchor",
+    "link",  # auv_uav / auv_sv：跨介质链路标识
+    "medium",  # water / air / surface（当前声学均为 water）
     "r [m]",
     "phi [rad]",
     "theta [rad]",
@@ -268,11 +270,15 @@ def collect(out_root: str, seconds: float, show: bool, warmup: int) -> list[str]
                         else np.zeros(3)
                     )
                     a = anchors_now.get(anchor_name, np.zeros(3))
+                    link = f"auv_{anchor_name.replace('sv0', 'sv').replace('uav0', 'uav')}"
+                    medium = "water"  # 水声链路；空-水链路见 docs/cross_medium_comm.md
                     with open(acoustic_csv, "a", newline="", encoding="utf-8") as f:
                         csv.writer(f).writerow(
                             [
                                 t_ns,
                                 anchor_name,
+                                link,
+                                medium,
                                 float(r),
                                 float(phi),
                                 float(theta),
