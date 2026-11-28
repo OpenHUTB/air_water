@@ -13,6 +13,7 @@
 | [`dataset_norm/`](dataset_norm/) | 数据规范：目录布局、`SequenceWriter` 落盘、`validate` 校验 |
 | [`metrics/`](metrics/) | 评测指标：ATE/RPE、IoU/mIoU、Precision/Recall/F1 |
 | [`examples/`](examples/) | 采集与评测脚本，及统一入口 `run_pipeline.py` |
+| [`docs/cross_medium_comm.md`](docs/cross_medium_comm.md) | 跨介质（空–水）通信说明与参考 |
 | [`MIMIR-UW.md`](MIMIR-UW.md) | 参考数据集论文笔记 |
 
 ## 快速开始
@@ -53,5 +54,6 @@ python examples/eval_detection_demo.py --demo
 ## 参考
 
 - [MIMIR-UW 水下合成数据集](MIMIR-UW.md)
+- [跨介质通信说明](docs/cross_medium_comm.md)
 - [HoloOcean](https://github.com/byu-holoocean/holoocean)
 - [OpenHUTB/air_water](https://github.com/OpenHUTB/air_water)
