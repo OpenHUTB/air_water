@@ -169,3 +169,11 @@ python examples/collect_airsea_3layer.py --headless --seconds 4
 python examples/collect_batch.py --modes auv --count 3 --seconds 3 --dry-run
 python examples/collect_batch.py --modes auv --count 3 --seconds 3 --tag b1
 \
+
+## collect_airwater_optical.py
+
+空–水光学链路：USV → UAV（OpticalModem）。需面对面几何（UAV yaw=180°、SonarSocket、LaserAngle=80°）。
+
+\\ash
+python examples/collect_airwater_optical.py --headless --seconds 4
+\
