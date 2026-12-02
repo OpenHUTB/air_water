@@ -7,13 +7,13 @@
 
 用法（仓库根目录）：
     # 默认 auv 采集 3 条（track0 / track1 / track2）
-    python examples/collect_batch.py --mode auv --count 3 --seconds 3
+    python examples/collect_batch.py --modes auv --count 3 --seconds 3
 
-    # 指定模式列表（空格分隔）
-    python examples/collect_batch.py --modes auv nav --count 2 --seconds 2
+    # 指定模式列表（空格分隔），含 optical / 3ac 等
+    python examples/collect_batch.py --modes auv optical --count 2 --seconds 3
 
     # 仅列出将执行的计划，不启动仿真
-    python examples/collect_batch.py --mode auv --count 3 --dry-run
+    python examples/collect_batch.py --modes auv --count 3 --dry-run
 
 说明：
   - 各 collect_* 自身固定 track 目录名；本脚本通过 --out 下不同批次子目录
@@ -44,6 +44,7 @@ MODES = {
     "3layer": ("collect_airsea_3layer", 4.0),
     "3ac": ("collect_3layer_acoustic", 6.0),
     "acoustic": ("collect_acoustic_minimal", 6.0),
+    "optical": ("collect_airwater_optical", 4.0),
     "sonar": ("collect_sonar_minimal", 3.0),
     "nav": ("collect_auv_nav", 4.0),
 }
