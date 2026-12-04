@@ -177,3 +177,11 @@ python examples/collect_batch.py --modes auv --count 3 --seconds 3 --tag b1
 \\ash
 python examples/collect_airwater_optical.py --headless --seconds 4
 \
+
+## collect_acoustic_relay.py
+
+声学中继两跳：AUV→USV→UAV。hop1 记 auv0、hop2 记 sv0 的 acoustic_beacon（发起方收回复）。
+
+\\ash
+python examples/collect_acoustic_relay.py --headless --seconds 6
+\
