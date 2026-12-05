@@ -9,7 +9,7 @@
     # 默认 auv 采集 3 条（track0 / track1 / track2）
     python examples/collect_batch.py --modes auv --count 3 --seconds 3
 
-    # 指定模式列表（空格分隔），含 optical / 3ac 等
+    # 指定模式列表（空格分隔），含 optical / relay / 3ac 等
     python examples/collect_batch.py --modes auv optical --count 2 --seconds 3
 
     # 仅列出将执行的计划，不启动仿真
@@ -45,6 +45,7 @@ MODES = {
     "3ac": ("collect_3layer_acoustic", 6.0),
     "acoustic": ("collect_acoustic_minimal", 6.0),
     "optical": ("collect_airwater_optical", 4.0),
+    "relay": ("collect_acoustic_relay", 6.0),
     "sonar": ("collect_sonar_minimal", 3.0),
     "nav": ("collect_auv_nav", 4.0),
 }
