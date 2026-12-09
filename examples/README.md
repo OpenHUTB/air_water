@@ -185,3 +185,12 @@ python examples/collect_airwater_optical.py --headless --seconds 4
 \\ash
 python examples/collect_acoustic_relay.py --headless --seconds 6
 \
+
+## collect_collab_track.py + task_track_eval.py
+
+空海协同跟踪任务：目标 AUV + 观测 AUV（RGB/分割）+ UAV 位姿上下文；YOLO 逐帧检测 + 跨帧关联，输出检测与跟踪指标。
+
+\\ash
+python examples/collect_collab_track.py --headless --seconds 6
+python examples/task_track_eval.py examples/out/AirSea-UV/SimpleUnderwater/auv_observer/track_gt
+\
