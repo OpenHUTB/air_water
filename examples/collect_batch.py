@@ -46,6 +46,7 @@ MODES = {
     "acoustic": ("collect_acoustic_minimal", 6.0),
     "optical": ("collect_airwater_optical", 4.0),
     "relay": ("collect_acoustic_relay", 6.0),
+    "collab_track": ("collect_collab_track", 8.0),
     "sonar": ("collect_sonar_minimal", 3.0),
     "nav": ("collect_auv_nav", 4.0),
 }
