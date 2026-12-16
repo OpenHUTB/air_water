@@ -39,81 +39,80 @@ try:
 except ImportError:
     from _common import AUV_FORWARD, AUV_IDLE, rot_to_quat_wxyz, t_to_ns
 
-WORLD = "SimpleUnderwater"
+WORLD = "SimpleUnderwater"  # 默认；可用 --world 覆盖
 TICKS_PER_SEC = 30
 CAM_HZ = 5
 CAM_SIZE = 256
 SAVE_EVERY = max(1, TICKS_PER_SEC // CAM_HZ)
 UAV_ALTITUDE_CM = 2000.0
 
-SCENARIO = {
-    "name": "collect_collab_track",
-    "world": WORLD,
-    "package_name": "Ocean",
-    "main_agent": "auv_target",
-    "ticks_per_sec": TICKS_PER_SEC,
-    "agents": [
-        # 运动目标
-        {
-            "agent_name": "auv_target",
-            "agent_type": "HoveringAUV",
-            "control_scheme": 0,
-            "location": [0.0, 0.0, -8.0],
-            "sensors": [
-                {"sensor_type": "PoseSensor"},
-                {
-                    "sensor_type": "IMUSensor",
-                    "socket": "IMUSocket",
-                    "Hz": TICKS_PER_SEC,
-                    "configuration": {
-                        "AccelSigma": 0.00277,
-                        "AngVelSigma": 0.00123,
-                        "AccelBiasSigma": 0.00141,
-                        "AngVelBiasSigma": 0.00388,
-                        "ReturnBias": True,
+
+def make_scenario(world: str) -> dict:
+    return {
+        "name": "collect_collab_track",
+        "world": world,
+        "package_name": "Ocean",
+        "main_agent": "auv_target",
+        "ticks_per_sec": TICKS_PER_SEC,
+        "agents": [
+            {
+                "agent_name": "auv_target",
+                "agent_type": "HoveringAUV",
+                "control_scheme": 0,
+                "location": [0.0, 0.0, -8.0],
+                "sensors": [
+                    {"sensor_type": "PoseSensor"},
+                    {
+                        "sensor_type": "IMUSensor",
+                        "socket": "IMUSocket",
+                        "Hz": TICKS_PER_SEC,
+                        "configuration": {
+                            "AccelSigma": 0.00277,
+                            "AngVelSigma": 0.00123,
+                            "AccelBiasSigma": 0.00141,
+                            "AngVelBiasSigma": 0.00388,
+                            "ReturnBias": True,
+                        },
                     },
-                },
-            ],
-        },
-        # 视觉观测平台
-        {
-            "agent_name": "auv_observer",
-            "agent_type": "HoveringAUV",
-            "control_scheme": 0,
-            "location": [6.0, 0.0, -8.0],
-            "rotation": [0.0, 0.0, 180.0],
-            "sensors": [
-                {"sensor_type": "PoseSensor"},
-                {
-                    "sensor_type": "RGBCamera",
-                    "socket": "CameraLeftSocket",
-                    "Hz": CAM_HZ,
-                    "configuration": {
-                        "CaptureWidth": CAM_SIZE,
-                        "CaptureHeight": CAM_SIZE,
+                ],
+            },
+            {
+                "agent_name": "auv_observer",
+                "agent_type": "HoveringAUV",
+                "control_scheme": 0,
+                "location": [6.0, 0.0, -8.0],
+                "rotation": [0.0, 0.0, 180.0],
+                "sensors": [
+                    {"sensor_type": "PoseSensor"},
+                    {
+                        "sensor_type": "RGBCamera",
+                        "socket": "CameraLeftSocket",
+                        "Hz": CAM_HZ,
+                        "configuration": {
+                            "CaptureWidth": CAM_SIZE,
+                            "CaptureHeight": CAM_SIZE,
+                        },
                     },
-                },
-                {
-                    "sensor_type": "SemanticSegmentationCamera",
-                    "socket": "CameraLeftSocket",
-                    "Hz": CAM_HZ,
-                    "configuration": {
-                        "CaptureWidth": CAM_SIZE,
-                        "CaptureHeight": CAM_SIZE,
+                    {
+                        "sensor_type": "SemanticSegmentationCamera",
+                        "socket": "CameraLeftSocket",
+                        "Hz": CAM_HZ,
+                        "configuration": {
+                            "CaptureWidth": CAM_SIZE,
+                            "CaptureHeight": CAM_SIZE,
+                        },
                     },
-                },
-            ],
-        },
-        # 空中协同节点（位姿上下文）
-        {
-            "agent_name": "uav0",
-            "agent_type": "UavAgent",
-            "control_scheme": 1,
-            "location": [3.0, 0.0, 25.0],
-            "sensors": [{"sensor_type": "PoseSensor"}],
-        },
-    ],
-}
+                ],
+            },
+            {
+                "agent_name": "uav0",
+                "agent_type": "UavAgent",
+                "control_scheme": 1,
+                "location": [3.0, 0.0, 25.0],
+                "sensors": [{"sensor_type": "PoseSensor"}],
+            },
+        ],
+    }
 
 
 def save_rgb(img: np.ndarray, path: str) -> None:
@@ -133,6 +132,13 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Collaborative tracking data collect")
     ap.add_argument("--headless", action="store_true")
     ap.add_argument("--seconds", type=float, default=6.0)
+    ap.add_argument(
+        "--world",
+        default="SimpleUnderwater",
+        choices=["SimpleUnderwater", "OpenWater", "PierHarbor", "Dam"],
+        help="HoloOcean 世界（Ocean 包）",
+    )
+    ap.add_argument("--track", default="track_gt", help="序列 track 目录名")
     ap.add_argument(
         "--out",
         default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "out"),
@@ -156,19 +162,22 @@ def main() -> int:
         print("需要 holoocean / numpy / pillow:", e)
         return 1
 
+    world = args.world
+    scenario = make_scenario(world)
     n_steps = max(1, int(args.seconds * TICKS_PER_SEC))
     settings = Settings(
-        world=WORLD,
+        world=world,
         package="Ocean",
         ticks_per_sec=TICKS_PER_SEC,
         frames_per_sec=float(CAM_HZ),
         agents=("auv_target", "auv_observer", "uav0"),
         random_seed=0,
         holoocean_version=getattr(holoocean, "__version__", "unknown"),
-        notes="collab tracking: target AUV + observer camera + UAV context",
+        notes=f"collab tracking world={world}: target+observer+uav",
     )
     seq_root = os.path.join(args.out, "AirSea-UV")
-    print(f"scene={SCENARIO['name']}  steps={n_steps}  out={seq_root}")
+    print(f"scene={scenario['name']}  world={world}  track={args.track}  steps={n_steps}")
+    print(f"out={seq_root}")
 
     last: dict[tuple[str, str], int] = {}
 
@@ -180,12 +189,12 @@ def main() -> int:
         return False
 
     n_pair = 0
-    with holoocean.make(scenario_cfg=SCENARIO, show_viewport=not args.headless) as env:
+    with holoocean.make(scenario_cfg=scenario, show_viewport=not args.headless) as env:
         writers: dict[str, SequenceWriter] = {}
         for agent in ("auv_target", "auv_observer", "uav0"):
             writers[agent] = SequenceWriter(
-                root=seq_root, world=WORLD, agent=agent,
-                track="track_gt", settings=settings,
+                root=seq_root, world=world, agent=agent,
+                track=args.track, settings=settings,
             )
         try:
             writers["auv_target"].register_pose(
@@ -272,7 +281,7 @@ def main() -> int:
             for a, w in writers.items():
                 print(f"  {a}: {w.stats()}")
             seqs = [
-                os.path.join(seq_root, WORLD, a, "track_gt")
+                os.path.join(seq_root, world, a, args.track)
                 for a in writers
             ]
         finally:

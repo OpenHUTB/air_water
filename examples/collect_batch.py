@@ -81,6 +81,12 @@ def main() -> int:
     )
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--show", action="store_true")
+    ap.add_argument(
+        "--world",
+        default=None,
+        choices=["SimpleUnderwater", "OpenWater", "PierHarbor", "Dam"],
+        help="透传给支持 --world 的采集脚本（如 collab_track）",
+    )
     args = ap.parse_args()
 
     bad = [m for m in args.modes if m not in MODES]
@@ -123,6 +129,8 @@ def main() -> int:
         # 支持多 track 的模式：顺序写入 track0, track1, ...
         if mod in SUPPORT_TRACK:
             cmd.append(f"--track=track{run_idx}")
+        if args.world and mod == "collect_collab_track":
+            cmd.append(f"--world={args.world}")
         cmd.append("--show" if args.show else "--headless")
         print(f"\n>>> [{i}/{len(rows)}] {' '.join(cmd)}")
         rc = subprocess.call(cmd, cwd=_REPO_ROOT)
