@@ -7,3 +7,4 @@ dataset_norm/__pycache__/
 metrics/__pycache__/
 examples/_demo_det/
 yolov8n.pt
+examples/hf_export/
