@@ -1,0 +1,150 @@
+\documentclass[lettersize,journal]{IEEEtran}
+
+\usepackage{amsmath,amsfonts}
+\usepackage{array}
+\usepackage{textcomp}
+\usepackage{url}
+\usepackage{graphicx}
+\usepackage{cite}
+\hyphenation{op-tical net-works semi-conduc-tor IEEE-Xplore air-sea multi-modal}
+
+\begin{document}
+
+\title{A Synthetic Air--Sea Dataset with Standardized Collection\\ and Tracking Benchmarks for Cross-Media Collaboration}
+
+\author{Author~Names~Pending}
+% TODO: fill authors/affiliations before submission
+
+\markboth{IEEE Transactions (draft)}{Air--Sea Dataset Draft}
+
+\maketitle
+
+\begin{abstract}
+% TODO: write after Introduction and Conclusion (advisor order: 2-3-4-1-5)
+TODO Abstract.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Air--sea collaboration, synthetic dataset, multi-object tracking, underwater robotics, simulation.
+\end{IEEEkeywords}
+
+\section{Introduction}
+% Advisor writing order: write this last among body sections (after Related Work, Method, Experiments).
+TODO Introduction.
+
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Underwater and Marine Perception Datasets}
+
+Real-world underwater datasets have facilitated the development of marine robot perception. SUIM provides semantic segmentation annotations for underwater robotic scenes~\cite{suim}, while TrashCan focuses on marine debris detection with pixel-level annotations~\cite{trashcan}. NAUTEC UWI further expands the range of recognizable underwater object categories~\cite{nautec}. Although these datasets reflect realistic underwater imaging conditions, they generally lack tightly synchronized multi-sensor data and high-accuracy pose information. Moreover, aerial and surface-view observations required for air--sea collaborative perception remain largely underrepresented.
+
+For underwater localization and mapping, AQUALOC provides monocular image sequences with ground-truth trajectory estimates for evaluating underwater visual-inertial-pressure odometry~\cite{aqualoc}. Complementary datasets, such as Aurora and Caves, further facilitate research on pose estimation under degraded-visibility conditions~\cite{aurora,caves}. These datasets provide valuable benchmarks for evaluating SLAM systems in challenging underwater environments. However, they typically offer data from a single sensing platform with a limited number of sensor modalities, making them inadequate for cross-medium collaborative studies that require spatially and temporally aligned observations across aerial, surface, and underwater domains.
+
+Synthetic datasets have also been developed to support robust perception and localization under controlled conditions. TartanAir provides multi-environment sequences with segmentation and depth ground truth for visual SLAM research~\cite{tartanair}. MIMIR-UW generates multimodal data for underwater pipeline inspection in Unreal Engine and further discusses dataset characterization metrics~\cite{mimiruw}. Although these works advance the standardization of underwater synthetic data, they remain largely confined to the underwater domain: aerial views that are temporally aligned with underwater sequences are rarely provided, and the combination of an executable data schema, automatic validation, and task-level evaluation protocols is seldom delivered as a unified package.
+
+\subsection{Cross-Medium Platforms and Communication}
+
+Cross-medium vehicles and multi-source sensing have attracted growing interest for high-speed trans-media missions~\cite{duan2026}. At the platform level, air--land--water multi-domain aircraft have demonstrated the feasibility of combining flight, surface floating, and underwater operation in a single body~\cite{cn113459739b}. For communication, acoustic links remain the primary channel underwater, while the air--water interface may employ blue-green laser links or surface relays~\cite{optcomm}. Existing datasets rarely provide ground truth for multi-layer platforms together with a reproducible pipeline that couples communication events and multi-modal sensing.
+
+\subsection{Detection and Multi-Object Tracking}
+
+General-purpose object detectors, such as the YOLO family, have become a standard front end in visual tracking pipelines~\cite{yolo,yolov8}. Multi-object tracking typically couples per-frame detection with cross-frame association, and is evaluated with metrics such as coverage, track length, and identity switches~\cite{clear,motchallenge}. In underwater and cross-medium scenes, models pretrained on COCO often degrade substantially; domain-specific datasets and explicit evaluation protocols are therefore needed, rather than reporting a single mAP alone.
+
+\subsection{Simulation Platforms}
+
+HoloOcean builds on Unreal Engine and provides multi-agent simulation together with acoustic and optical communication as well as a variety of underwater sensors~\cite{simreview}. Compared with general-purpose robot simulators, its marine-oriented sensor stack is better suited to generating air--sea collaborative data. This work therefore adopts HoloOcean to implement a closed loop of standardized collection, automatic validation, and tracking evaluation.
+
+% Gap summary for Introduction:
+% (i) no co-registered aerial/surface/underwater observations;
+% (ii) no strictly spatially and temporally aligned multi-layer ground truth;
+% (iii) no unified package of executable schema + automatic validation + task-level evaluation.
+
+\section{Method}
+\label{sec:method}
+
+\subsection{Problem Statement}
+
+Consider a cross-medium multi-agent scenario in which a target vehicle $T$ moves along an underwater trajectory, an observer platform $O$ is equipped with RGB and semantic-segmentation cameras, and an aerial platform $A$ provides collaborative context. Given synchronized observation sequences from these platforms, the goal is to estimate the state of $T$ frame by frame and to report reproducible detection and tracking performance under a fixed evaluation protocol.
+
+\subsection{System Overview}
+
+The proposed pipeline consists of five stages: (i) scene and trajectory design; (ii) multi-agent data collection in HoloOcean; (iii) writing observations under a unified dataset schema; (iv) automatic quality validation; and (v) task-level evaluation. These stages are implemented by \texttt{collect\_collab\_track}, the \texttt{dataset\_norm} library, the \texttt{validate} checker, and the tracking evaluation scripts, respectively, and are further orchestrated by the batch and pipeline utilities in the repository.
+
+\subsection{Multi-Agent Simulation Setup}
+
+The collaborative tracking scene involves three agents: a target AUV (\texttt{auv\_target}) that carries a pose sensor and an IMU; an observer AUV (\texttt{auv\_observer}) that is additionally equipped with an RGB camera and a semantic-segmentation camera; and a UAV (\texttt{uav\_0}) that records only its pose to provide aerial context. The observer keeps a cruising distance of about 6 meters from the target at the same depth, while the UAV maintains a constant altitude. All agents run at a simulation rate of 30\,Hz, and the cameras capture frames at 5\,Hz with a resolution of $256\times 256$ pixels. Experiments are conducted in two Unreal worlds, \texttt{SimpleUnderwater} and \texttt{OpenWater}, which can be selected through the \texttt{--world} option.
+
+\subsection{Data Schema and Quality Control}
+TODO Data schema (dataset\_norm, timestamps in nanoseconds, quaternion wxyz, validate).
+
+\subsection{Tracking Pipeline}
+TODO Tracking protocol (segmentation GT boxes, YOLO detection, IoU association, metrics).
+
+\subsection{Evaluation Protocol}
+TODO Evaluation protocol (dataset scale, frame budget, self-check).
+
+\section{Experiments}
+TODO Experiments (write after Method; tables from EXPERIMENTS.md).
+
+\section{Conclusion}
+TODO Conclusion (write after Introduction).
+
+\begin{thebibliography}{14}
+
+\bibitem{suim}
+M.~J. Islam, C. Edge, Y. Xiao, {\em et al.}, ``Semantic segmentation of underwater imagery: Dataset and benchmark,'' arXiv:2004.01241, 2020.
+
+\bibitem{trashcan}
+J. Hong, M. Fulton, and J. Sattar, ``TrashCan: A semantically-segmented dataset towards visual detection of marine debris,'' arXiv:2007.08097, 2020.
+
+\bibitem{nautec}
+% TODO pending: verify full bibliographic record before submission
+{\em NAUTEC UWI} underwater object recognition dataset, pending verification.
+
+\bibitem{aqualoc}
+M. Ferrera, V. Creuze, J. Moras, and P. Trouv\'e-Peloux, ``AQUALOC: An underwater dataset for visual-inertial-pressure localization,'' \emph{Int. J. Robotics Res.}, 2019, arXiv:1910.14532.
+
+\bibitem{aurora}
+% TODO pending: verify Aurora full bibliographic record
+{\em Aurora} underwater localization/SLAM dataset, pending verification.
+
+\bibitem{caves}
+% TODO pending: verify Caves full bibliographic record
+{\em Caves} underwater/cave SLAM dataset, pending verification.
+
+\bibitem{tartanair}
+W. Wang, D. Zhu, X. Wang, {\em et al.}, ``TartanAir: A dataset to push the limits of visual SLAM,'' in \emph{Proc. IROS}, 2020, arXiv:2003.14338.
+
+\bibitem{mimiruw}
+% TODO pending: formal citation for MIMIR-UW
+{\em MIMIR-UW: A Multi-purpose Synthetic Dataset for Underwater Navigation and Inspection}, pending verification.
+
+\bibitem{duan2026}
+H. Duan, Y. Mo, Y. Hu, R. Li, X. Ma, and K. Zhang, ``Marine sensing systems for high-speed trans-media vehicles: A bibliometric analysis of sensor evolution and multisource fusion frontiers,'' \emph{J. Sensors}, 2026, doi:10.1155/js/7435046.
+
+\bibitem{cn113459739b}
+D. Zhang, Z. Xia, W. Ma, {\em et al.}, ``A multi-functional triphibious unmanned aerial vehicle,'' China Patent CN113459739B, 2022.
+
+\bibitem{optcomm}
+% TODO pending: add blue-green laser / underwater optical communication reference
+Underwater optical communication reference, pending verification.
+
+\bibitem{yolo}
+J. Redmon, S. Divvala, R. Girshick, and A. Farhadi, ``You only look once: Unified, real-time object detection,'' in \emph{Proc. CVPR}, 2016, pp. 779--788.
+
+\bibitem{yolov8}
+G. Jocher, {\em et al.}, ``Ultralytics YOLOv8,'' GitHub, 2023. [Online]. Available: https://github.com/ultralytics/ultralytics
+
+\bibitem{clear}
+K. Bernardin and R. Stiefelhagen, ``Evaluating multiple object tracking performance: The CLEAR metrics,'' \emph{EURASIP J. Image Video Process.}, vol. 2008, art. no. 246309, 2008.
+
+\bibitem{motchallenge}
+L. Leal-Taix\'e, A. Milan, I. Reid, S. Roth, and K. Schindler, ``MOTChallenge 2015: Towards a benchmark for multi-target tracking,'' arXiv:1504.01942, 2015.
+
+\bibitem{simreview}
+S. Aldhaheri, Y. Hu, Y. Xie, P. Wu, D. Kanoulas, and Y. Liu, ``Underwater robotic simulators review for autonomous system development,'' arXiv:2504.06245, 2025.
+
+\end{thebibliography}
+
+\end{document}
